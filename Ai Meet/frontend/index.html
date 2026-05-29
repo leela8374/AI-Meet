@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AiMeet – AI-Powered Meeting Platform</title>
+  <meta name="description" content="AiMeet: AI-powered meetings with transcription, smart summaries, action-item extraction and real-time collaboration."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+  <link rel="stylesheet" href="css/meeting.css"/>
+  <link rel="stylesheet" href="css/admin-portal.css"/>
+</head>
+<body>
+  <div id="app">
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="screen active">
+      <div class="auth-bg">
+        <div class="auth-orb orb1"></div>
+        <div class="auth-orb orb2"></div>
+        <div class="auth-orb orb3"></div>
+      </div>
+      <div class="auth-container">
+        <div class="auth-brand">
+          <div class="brand-logo"><span class="logo-icon">⚡</span><span class="logo-text">AiMeet</span></div>
+          <p class="brand-tagline">AI-Powered Meetings. Smarter Collaboration.</p>
+        </div>
+        <div class="auth-card">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+            <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Sign Up</button>
+          </div>
+          <!-- Login Form -->
+          <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label>Email Address</label>
+              <div class="input-wrap"><span class="inp-icon">✉</span><input type="email" id="login-email" placeholder="you@company.com" required/></div>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <div class="input-wrap"><span class="inp-icon">🔒</span><input type="password" id="login-password" placeholder="••••••••" required/></div>
+            </div>
+            <div class="auth-hint">Admin: admin@aimeet.com / Admin@123</div>
+            <button type="submit" class="btn-primary btn-full" id="login-btn">
+              <span class="btn-text">Sign In</span><span class="btn-loader hidden">⏳</span>
+            </button>
+          </form>
+          <!-- Register Form -->
+          <form id="register-form" class="auth-form" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <div class="input-wrap"><span class="inp-icon">👤</span><input type="text" id="reg-name" placeholder="John Smith" required/></div>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <div class="input-wrap"><span class="inp-icon">✉</span><input type="email" id="reg-email" placeholder="you@company.com" required/></div>
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <div class="input-wrap"><span class="inp-icon">🏢</span><input type="text" id="reg-dept" placeholder="Engineering, Marketing…"/></div>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <div class="input-wrap"><span class="inp-icon">🔒</span><input type="password" id="reg-password" placeholder="••••••••" required/></div>
+            </div>
+            <button type="submit" class="btn-primary btn-full" id="register-btn">
+              <span class="btn-text">Create Account</span><span class="btn-loader hidden">⏳</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-screen" class="screen">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-logo sm"><span class="logo-icon">⚡</span><span class="logo-text">AiMeet</span></div>
+        </div>
+        <div class="user-card" id="sidebar-user-card"></div>
+        <nav class="sidebar-nav">
+          <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')"><span class="nav-icon">🏠</span><span>Dashboard</span></a>
+          <a class="nav-item" data-page="meetings" onclick="showPage('meetings')"><span class="nav-icon">📅</span><span>Meetings</span></a>
+          <a class="nav-item" data-page="schedule" onclick="showPage('schedule')"><span class="nav-icon">➕</span><span>Schedule</span></a>
+          <a class="nav-item" data-page="ai-chat" onclick="showPage('ai-chat')"><span class="nav-icon">🤖</span><span>AI Assistant</span></a>
+          <a class="nav-item" id="admin-nav" data-page="admin" onclick="showPage('admin')" style="display:none"><span class="nav-icon">⚙</span><span>Admin Panel</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <a class="nav-item" onclick="handleLogout()"><span class="nav-icon">🚪</span><span>Sign Out</span></a>
+        </div>
+      </aside>
+
+      <!-- Content -->
+      <main class="main-content">
+        <div class="top-bar">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <div class="top-bar-right">
+            <button class="btn-join-quick" onclick="openJoinModal()">🔗 Join Meeting</button>
+            <div class="notif-btn" title="Notifications">🔔</div>
+            <div class="user-avatar-sm" id="topbar-avatar" onclick="showPage('profile')"></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+          <div class="page-header"><h1>Dashboard</h1><p id="dash-greeting"></p></div>
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="dash-grid">
+            <div class="dash-card">
+              <div class="card-header"><h3>Upcoming Meetings</h3><a onclick="showPage('meetings')" class="see-all">See all →</a></div>
+              <div id="upcoming-list" class="meeting-list-compact"></div>
+            </div>
+            <div class="dash-card">
+              <div class="card-header"><h3>Recent Activity</h3></div>
+              <div id="activity-list" class="activity-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meetings Page -->
+        <div class="page" id="page-meetings">
+          <div class="page-header">
+            <h1>Meetings</h1>
+            <div class="header-actions">
+              <div class="search-bar"><span>🔍</span><input type="text" id="meeting-search" placeholder="Search meetings…" oninput="filterMeetings()"/></div>
+              <select id="meeting-filter" onchange="filterMeetings()" class="filter-select">
+                <option value="all">All Status</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="active">Active</option>
+                <option value="ended">Ended</option>
+              </select>
+              <button class="btn-primary" onclick="showPage('schedule')">➕ New Meeting</button>
+            </div>
+          </div>
+          <div class="meetings-grid" id="meetings-grid"></div>
+        </div>
+
+        <!-- Schedule Page -->
+        <div class="page" id="page-schedule">
+          <div class="page-header"><h1>Schedule Meeting</h1></div>
+          <div class="form-card">
+            <form id="schedule-form" onsubmit="handleScheduleMeeting(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Meeting Title *</label>
+                  <input type="text" id="meet-title" placeholder="Weekly Team Sync" required/>
+                </div>
+                <div class="form-group">
+                  <label>Meeting Type</label>
+                  <select id="meet-type">
+                    <option value="video">📹 Video Call</option>
+                    <option value="audio">🎙 Audio Only</option>
+                    <option value="hybrid">🌐 Hybrid</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="meet-desc" placeholder="Meeting purpose and details…" rows="3"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Date & Time *</label>
+                  <input type="datetime-local" id="meet-datetime" required/>
+                </div>
+                <div class="form-group">
+                  <label>Duration (minutes)</label>
+                  <input type="number" id="meet-duration" value="60" min="15" max="480"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Agenda</label>
+                <textarea id="meet-agenda" placeholder="Meeting agenda…" rows="3"></textarea>
+                <button type="button" class="btn-ai-gen" onclick="generateAIAgenda()">✨ Generate AI Agenda</button>
+              </div>
+              <div class="form-group">
+                <label>Tags (comma separated)</label>
+                <input type="text" id="meet-tags" placeholder="quarterly, team, planning"/>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="showPage('meetings')">Cancel</button>
+                <button type="submit" class="btn-primary">📅 Schedule Meeting</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- AI Chat Page -->
+        <div class="page" id="page-ai-chat">
+          <div class="page-header"><h1>🤖 AI Assistant</h1><p>Your intelligent meeting companion</p></div>
+          <div class="ai-chat-container">
+            <div class="ai-chat-sidebar">
+              <h4>Quick Actions</h4>
+              <button class="quick-action" onclick="sendQuickMessage('Summarize my recent meetings')">📋 Summarize meetings</button>
+              <button class="quick-action" onclick="sendQuickMessage('What are best practices for productive meetings?')">💡 Meeting best practices</button>
+              <button class="quick-action" onclick="sendQuickMessage('Help me write a meeting agenda')">📝 Write an agenda</button>
+              <button class="quick-action" onclick="sendQuickMessage('How to extract action items from a meeting?')">✅ Extract action items</button>
+            </div>
+            <div class="ai-chat-main">
+              <div class="chat-messages" id="ai-chat-messages">
+                <div class="chat-msg ai"><div class="msg-avatar">🤖</div><div class="msg-bubble">Hello! I'm your AI meeting assistant. I can help you summarize meetings, generate agendas, extract action items, and much more. How can I help you today?</div></div>
+              </div>
+              <div class="chat-input-row">
+                <textarea id="ai-chat-input" placeholder="Ask me anything about your meetings…" rows="1" onkeydown="handleChatKey(event)"></textarea>
+                <button class="btn-send" onclick="sendAIChat()">➤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div class="page" id="page-admin">
+          <div class="page-header"><h1>⚙ Admin Panel</h1></div>
+          <div class="admin-stats" id="admin-stats-grid"></div>
+          <div class="admin-tabs">
+            <button class="admin-tab active" onclick="switchAdminTab('users')">👥 Users</button>
+            <button class="admin-tab" onclick="switchAdminTab('all-meetings')">📅 All Meetings</button>
+          </div>
+          <div id="admin-tab-users" class="admin-tab-content active">
+            <div class="table-wrap"><table class="data-table" id="users-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="users-tbody"></tbody>
+            </table></div>
+          </div>
+          <div id="admin-tab-all-meetings" class="admin-tab-content">
+            <div class="table-wrap"><table class="data-table" id="admin-meetings-table">
+              <thead><tr><th>Title</th><th>Host</th><th>Scheduled</th><th>Status</th><th>Participants</th></tr></thead>
+              <tbody id="admin-meetings-tbody"></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div class="page" id="page-profile">
+          <div class="page-header"><h1>My Profile</h1></div>
+          <div class="profile-card" id="profile-content"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Meeting Room -->
+    <div id="meeting-room" class="screen">
+      <div class="room-header">
+        <div class="room-info"><div class="room-id" id="room-meeting-id"></div><div class="room-title" id="room-meeting-title"></div></div>
+        <div class="room-timer" id="room-timer">00:00</div>
+        <div class="room-actions-top">
+          <button class="btn-icon-sm" id="raise-hand-btn" onclick="toggleRaiseHand()" title="Raise Hand">✋</button>
+          <button class="btn-danger-sm" onclick="leaveMeeting()">Leave</button>
+          <button class="btn-danger" id="end-meeting-btn" onclick="endMeeting()" style="display:none">End Meeting</button>
+        </div>
+      </div>
+      <div class="room-body">
+        <div class="video-area" id="video-area">
+          <div class="video-grid" id="video-grid">
+            <div class="video-tile local-tile">
+              <video id="local-video" autoplay muted playsinline></video>
+              <div class="video-label" id="local-label">You</div>
+              <div class="video-no-cam hidden" id="local-no-cam">📷 Camera Off</div>
+            </div>
+          </div>
+        </div>
+        <div class="room-sidebar" id="room-sidebar">
+          <div class="room-sidebar-tabs">
+            <button class="rs-tab active" onclick="switchRoomTab('chat')" id="rs-tab-chat">💬 Chat</button>
+            <button class="rs-tab" onclick="switchRoomTab('notes')" id="rs-tab-notes">📝 Notes</button>
+            <button class="rs-tab" onclick="switchRoomTab('ai')" id="rs-tab-ai">🤖 AI</button>
+            <button class="rs-tab" onclick="switchRoomTab('participants')" id="rs-tab-participants">👥</button>
+          </div>
+          <!-- Chat Tab -->
+          <div class="rs-content active" id="rs-content-chat">
+            <div class="chat-msgs" id="room-chat-msgs"></div>
+            <div class="chat-input-row">
+              <input type="text" id="room-chat-input" placeholder="Message…" onkeydown="if(event.key==='Enter')sendRoomMessage()"/>
+              <button onclick="sendRoomMessage()" class="btn-send-sm">➤</button>
+            </div>
+          </div>
+          <!-- Notes Tab -->
+          <div class="rs-content" id="rs-content-notes">
+            <div class="notes-toolbar">
+              <button class="btn-ai-sm" onclick="generateSmartNotes()">✨ Smart Notes</button>
+              <button class="btn-ai-sm" onclick="saveNotes()">💾 Save</button>
+            </div>
+            <textarea id="room-notes" placeholder="Take meeting notes here…" class="notes-area"></textarea>
+          </div>
+          <!-- AI Tab -->
+          <div class="rs-content" id="rs-content-ai">
+            <div class="ai-tools">
+              <button class="ai-tool-btn" onclick="generateSummary()">📋 Summarize Meeting</button>
+              <button class="ai-tool-btn" onclick="extractActionItems()">✅ Extract Action Items</button>
+              <button class="ai-tool-btn" onclick="startTranscription()">🎙 Transcribe</button>
+            </div>
+            <div class="ai-result-area" id="ai-result-area">
+              <p class="ai-placeholder">AI tools will appear here…</p>
+            </div>
+          </div>
+          <!-- Participants Tab -->
+          <div class="rs-content" id="rs-content-participants">
+            <div id="participants-list" class="participants-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="room-controls">
+        <button class="ctrl-btn" id="mic-btn" onclick="toggleMic()">🎙</button>
+        <button class="ctrl-btn" id="cam-btn" onclick="toggleCamera()">📹</button>
+        <button class="ctrl-btn" onclick="toggleScreenShare()" id="share-btn">🖥</button>
+        <button class="ctrl-btn" onclick="switchRoomTab('chat')">💬</button>
+        <button class="ctrl-btn" onclick="toggleRoomSidebar()">◀</button>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+    <div class="modal" id="join-modal">
+      <div class="modal-header"><h3>Join Meeting</h3><button onclick="closeModal()">✕</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Meeting ID</label><input type="text" id="join-meeting-id" placeholder="Enter meeting ID…"/></div>
+        <button class="btn-primary btn-full" onclick="joinMeetingById()">Join Now →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════ ADMIN PORTAL SCREEN ═══════════ -->
+    <div id="admin-portal" class="screen">
+      <!-- Sidebar -->
+      <aside class="ap-sidebar" id="ap-sidebar">
+        <div class="ap-sidebar-brand">
+          <span class="ap-brand-icon">⚙</span>
+          <span class="ap-brand-text">Admin Portal</span>
+        </div>
+        <div class="ap-user-card" id="ap-user-card"></div>
+        <nav class="ap-nav">
+          <a class="ap-nav-item active" data-tab="overview" onclick="switchAdminPortalTab('overview')">
+            <span class="ap-nav-icon">📊</span><span>Overview</span>
+          </a>
+          <a class="ap-nav-item" data-tab="users" onclick="switchAdminPortalTab('users')">
+            <span class="ap-nav-icon">👥</span><span>Manage Users</span>
+          </a>
+          <a class="ap-nav-item" data-tab="meetings" onclick="switchAdminPortalTab('meetings')">
+            <span class="ap-nav-icon">📅</span><span>All Meetings</span>
+          </a>
+        </nav>
+        <div class="ap-sidebar-footer">
+          <button class="ap-nav-item" onclick="apGoToUserPortal()" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">
+            <span class="ap-nav-icon">🏠</span><span>User Portal</span>
+          </button>
+          <button class="ap-nav-item" onclick="handleLogout()" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">
+            <span class="ap-nav-icon">🚪</span><span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="ap-main">
+        <!-- TOP BAR -->
+        <div class="ap-topbar">
+          <div class="ap-topbar-title" id="ap-topbar-title">Overview</div>
+          <div class="ap-topbar-right">
+            <div class="ap-topbar-badge">🛡 Admin Mode</div>
+          </div>
+        </div>
+
+        <!-- OVERVIEW PAGE -->
+        <div class="ap-page active" id="ap-page-overview">
+          <div class="ap-page-header"><h1>Dashboard Overview</h1><p>Platform statistics at a glance</p></div>
+          <div class="ap-stats" id="ap-stats"></div>
+          <div class="ap-section-title">Recent Meetings</div>
+          <div class="ap-list" id="ap-recent-meetings"></div>
+        </div>
+
+        <!-- USERS PAGE -->
+        <div class="ap-page" id="ap-page-users">
+          <div class="ap-page-header">
+            <h1>Manage Users</h1>
+            <div class="ap-search-bar">
+              <span>🔍</span><input type="text" id="ap-user-search" placeholder="Search users…" oninput="apFilterUsers()"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="ap-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MEETINGS PAGE -->
+        <div class="ap-page" id="ap-page-meetings">
+          <div class="ap-page-header">
+            <h1>All Meetings</h1>
+            <div class="ap-search-bar">
+              <span>🔍</span><input type="text" id="ap-meeting-search" placeholder="Search meetings…" oninput="apFilterMeetings()"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Title</th><th>Host</th><th>Scheduled</th><th>Status</th><th>Participants</th><th>Duration</th></tr></thead>
+              <tbody id="ap-meetings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+    <!-- /ADMIN PORTAL -->
+
+    <!-- Toast -->
+    <div id="toast-container"></div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/meetings.js"></script>
+  <script src="js/meeting-room.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/admin-portal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
